@@ -1,4 +1,4 @@
-import { VEGA_ADV_OPCODE, VEGA_SYSTEM_OPCODE, type VegaProject } from "@haneoka/vega-protocol";
+import { VEGA_ADV_OPCODE, VEGA_SYSTEM_OPCODE, isVegaCommandType, type VegaProject } from "@haneoka/vega-protocol";
 import type { JsonValue, StoryProject, StoryProjectCommand, StoryScene } from "@haneoka/altair/model";
 import { summarizeFlowCommand } from "./command-summary.js";
 
@@ -375,6 +375,7 @@ const assertFlowProject: (value: unknown) => asserts value is StoryProject = (va
       commandIds.add(commandId);
       if (
         commandValue.command !== null &&
+        !isVegaCommandType(commandValue.command) &&
         (typeof commandValue.command !== "number" || !Number.isSafeInteger(commandValue.command))
       ) {
         throw new TypeError(`Altair command '${commandId}' in scene '${sceneId}' has an invalid opcode`);
@@ -982,7 +983,7 @@ export const buildStoryFlowGraph = (project: StoryProject): StoryFlowGraph => {
  * condition, or preserved-source directives and therefore fails explicitly.
  */
 export const buildVegaProjectFlowGraph = (project: VegaProject): StoryFlowGraph => {
-  if (project.format !== "vega-project" || project.formatVersion !== 1) {
+  if (project.format !== "vega-project" || (project.formatVersion !== 1 && project.formatVersion !== 2)) {
     throw new TypeError("Unsupported Vega project format");
   }
   const source = project.metadata?.["altair:authoringSource"];
