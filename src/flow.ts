@@ -394,20 +394,20 @@ const assertFlowProject: (value: unknown) => asserts value is StoryProject = (va
 
 const flowCommandLabel = (command: StoryProjectCommand, directive: StoryFlowDirective | undefined): string => {
   const label = nonEmptyString(command.fields.key);
-  if (label && !record(command.extensions.altairNode)) return `Label · ${label}`;
-  if (directive?.kind === "scene-call") return `Call scene · ${targetSummary(directive.target)}`;
+  if (label && !record(command.extensions.altairNode)) return `Label, ${label}`;
+  if (directive?.kind === "scene-call") return `Call scene, ${targetSummary(directive.target)}`;
   if (directive?.kind === "scene-return") return "Return from scene";
-  if (directive?.kind === "jump") return `Jump · ${targetSummary(directive.target)}`;
-  if (directive?.kind === "condition") return `Condition · ${directive.expression}`;
+  if (directive?.kind === "jump") return `Jump, ${targetSummary(directive.target)}`;
+  if (directive?.kind === "condition") return `Condition, ${directive.expression}`;
   if (command.command === VEGA_SYSTEM_OPCODE.End) {
-    return command.fields.returnIfCalled === true ? "End scene · return if called" : "End story";
+    return command.fields.returnIfCalled === true ? "End scene, return if called" : "End story";
   }
   if (command.command === VEGA_SYSTEM_OPCODE.SceneMarker) {
-    return `Scene marker · ${nonEmptyString(command.fields.sceneId) ?? "(missing scene)"}`;
+    return `Scene marker, ${nonEmptyString(command.fields.sceneId) ?? "(missing scene)"}`;
   }
   if (command.command === VEGA_ADV_OPCODE.ChoiceShow) {
     const choices = Array.isArray(command.fields.choices) ? command.fields.choices.length : 0;
-    return `Choice · ${choices} option${choices === 1 ? "" : "s"}`;
+    return `Choice, ${choices} option${choices === 1 ? "" : "s"}`;
   }
   return summarizeFlowCommand(command);
 };
@@ -494,7 +494,7 @@ export const buildStoryFlowGraph = (project: StoryProject): StoryFlowGraph => {
     addNode({
       id: sceneEntryNodeId(scene.id),
       kind: "scene-entry",
-      label: `${scene.name || scene.id} · start`,
+      label: `${scene.name || scene.id}, start`,
       reachable: false,
       sceneId: scene.id,
       sceneName: scene.name,
@@ -502,7 +502,7 @@ export const buildStoryFlowGraph = (project: StoryProject): StoryFlowGraph => {
     addNode({
       id: sceneExitNodeId(scene.id),
       kind: "scene-exit",
-      label: `${scene.name || scene.id} · end`,
+      label: `${scene.name || scene.id}, end`,
       reachable: false,
       sceneId: scene.id,
       sceneName: scene.name,
@@ -760,7 +760,7 @@ export const buildStoryFlowGraph = (project: StoryProject): StoryFlowGraph => {
           to: target.nodeId,
           targetSceneId: target.sceneId,
           ...(target.label ? { targetLabel: target.label } : {}),
-          label: target.label ? `jump · ${target.label}` : `scene · ${target.sceneId}`,
+          label: target.label ? `jump, ${target.label}` : `scene, ${target.sceneId}`,
           ...(branch(true) ? { condition: branch(true)! } : {}),
         });
         if (target.sceneId !== scene.id && !target.unresolved) jumpedScenes.add(target.sceneId);
@@ -822,7 +822,7 @@ export const buildStoryFlowGraph = (project: StoryProject): StoryFlowGraph => {
           to: target.nodeId,
           targetSceneId: target.sceneId,
           ...(label ? { targetLabel: label } : {}),
-          label: label ? `jump · ${label}` : "jump",
+          label: label ? `jump, ${label}` : "jump",
           ...(branch(true) ? { condition: branch(true)! } : {}),
         });
         conditionalFallthrough();

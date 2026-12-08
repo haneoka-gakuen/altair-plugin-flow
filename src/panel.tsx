@@ -110,7 +110,7 @@ export function StoryGraph({
           : value && typeof value === "object" && !Array.isArray(value)
             ? value[project.meta.locale ?? "und"]
             : undefined;
-      return typeof summary === "string" && summary ? `${title} · ${summary}` : title;
+      return typeof summary === "string" && summary ? `${title}, ${summary}` : title;
     };
     return {
       graph,

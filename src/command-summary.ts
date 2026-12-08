@@ -138,7 +138,7 @@ export const summarizeFlowCommand = (command: StoryProjectCommand): string => {
   }
   for (const path of descriptor.fieldPaths) {
     const value = displayValue(fieldValue(command, path));
-    if (value) return `${descriptor.label} · ${value}`;
+    if (value) return `${descriptor.label}, ${value}`;
   }
   return descriptor.label;
 };
